@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JetX - SmartSoft Gaming</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #0e1015;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 1. SmartSoft Gaming Top Bar */
+    .ss-top-bar {
+      background: #171a21;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #252a35;
+      z-index: 30;
+    }
+
+    .ss-brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #e5e7eb;
+    }
+
+    .ss-logo-s {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      color: #fff;
+      font-weight: 900;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ss-clock {
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #9ca3af;
+    }
+
+    /* 2. Back | JetX | Old | Yellow Balance | Sound */
+    .game-header {
+      background: #13161c;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #222732;
+      z-index: 30;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .back-btn {
+      background: #232833;
+      border: 1px solid #353c4b;
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .jetx-title {
+      font-size: 18px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+    .jetx-title span {
+      color: #facc15;
+    }
+
+    .ver-select {
+      background: #212630;
+      border: 1px solid #384152;
+      color: #facc15;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .yellow-balance {
+      background: #1a1e26;
+      border: 1px solid #374151;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #facc15;
+    }
+
+    .menu-icon-btn {
+      background: #232833;
+      border: 1px solid #353c4b;
+      color: #e5e7eb;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* 3. History Strip */
+    .history-bar {
+      background: #0f1217;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      border-bottom: 1px solid #1e232e;
+      position: relative;
+      z-index: 25;
+    }
+
+    .history-pills {
+      flex: 1;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .history-pills::-webkit-scrollbar { display: none; }
+
+    .h-pill {
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      background: #1b2029;
+    }
+    .h-pill.low { color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .h-pill.mid { color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .h-pill.high { color: #facc15; border: 1px solid rgba(250, 204, 21, 0.45); }
+
+    .history-toggle-btn {
+      background: #212630;
+      border: 1px solid #353d4d;
+      color: #cbd5e1;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .history-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: rgba(15, 19, 26, 0.97);
+      border-bottom: 2px solid #334155;
+      padding: 10px;
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      z-index: 40;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.85);
+    }
+
+    /* 4. የጄት ኤክስ መብረሪያ ካንቫስ */
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      height: 230px;
+      background: #0b1324;
+      overflow: hidden;
+      border-bottom: 1px solid #262c38;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .multiplier-overlay {
+      position: absolute;
+      top: 23%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .big-mult {
+      font-size: 42px;
+      font-weight: 900;
+      color: #22c55e;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85), 0 0 20px rgba(34, 197, 94, 0.35);
+      letter-spacing: -0.5px;
+    }
+
+    .big-mult.crashed {
+      color: #ef4444;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.9), 0 0 22px rgba(239, 68, 68, 0.55);
+    }
+
+    .sub-stage-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: #facc15;
+      letter-spacing: 0.8px;
+      margin-top: 2px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+    }
+
+    .waiting-bar-wrap {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 66%;
+      max-width: 240px;
+      text-align: center;
+      display: none;
+      z-index: 12;
+    }
+
+    .waiting-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 6px;
+      letter-spacing: 0.7px;
+      text-shadow: 0 2px 5px #000;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #475569;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #facc15, #22c55e);
+      transition: width 0.08s linear;
+    }
+
+    .online-pill {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      background: rgba(11, 15, 25, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+      z-index: 10;
+    }
+
+    /* 5. ሁለት የመወራረጃ ሳጥኖች */
+    .bet-panels-container {
+      background: #14171f;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-bottom: 1px solid #262b36;
+    }
+
+    .bet-card {
+      background: #1c212b;
+      border: 1px solid #2d3443;
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .auto-switches-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #9ca3af;
+    }
+
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 30px;
+      height: 16px;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #374151;
+      border-radius: 16px;
+      transition: 0.2s;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 12px;
+      width: 12px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    input:checked + .slider {
+      background-color: #22c55e;
+    }
+    input:checked + .slider:before {
+      transform: translateX(14px);
+    }
+
+    .bet-inputs-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .left-controls {
+      flex: 1.15;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      background: #11141a;
+      border: 1px solid #323948;
+      border-radius: 6px;
+      height: 30px;
+      overflow: hidden;
+    }
+
+    .step-b {
+      background: #272d3a;
+      border: none;
+      color: #fff;
+      width: 28px;
+      height: 100%;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .amt-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      width: 100%;
+      outline: none;
+    }
+
+    .presets-row {
+      display: flex;
+      gap: 3px;
+    }
+
+    .p-btn {
+      flex: 1;
+      background: #262c38;
+      border: 1px solid #363e4f;
+      color: #cbd5e1;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 0;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .auto-collect-box {
+      width: 74px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ac-input-wrap {
+      display: flex;
+      align-items: center;
+      background: #11141a;
+      border: 1px solid #323948;
+      border-radius: 6px;
+      height: 30px;
+      padding: 0 5px;
+    }
+
+    .ac-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #facc15;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+
+    .action-btn {
+      flex: 1;
+      height: 54px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      transition: transform 0.08s;
+    }
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-bet {
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      color: #111827;
+      box-shadow: 0 3px 0 #a16207;
+    }
+
+    .btn-cancel {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #991b1b;
+    }
+
+    .btn-collect {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #14532d;
+    }
+
+    /* 6. የታችኛው የቀጥታ ተጫዋቾች ዝርዝር */
+    .bottom-tabs {
+      display: flex;
+      background: #171b23;
+      border-bottom: 1px solid #282f3d;
+    }
+
+    .tab-item {
+      flex: 1;
+      padding: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #9ca3af;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab-item.active {
+      color: #facc15;
+      border-bottom-color: #facc15;
+    }
+
+    .players-table-head {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 0.8fr 1.1fr;
+      padding: 4px 10px;
+      background: #11141a;
+      font-size: 10px;
+      font-weight: 700;
+      color: #6b7280;
+    }
+
+    .players-list {
+      flex: 1;
+      overflow-y: auto;
+      background: #0e1015;
+      padding: 2px 6px;
+    }
+
+    .player-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 0.8fr 1.1fr;
+      align-items: center;
+      padding: 5px 6px;
+      margin-bottom: 3px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #171b23;
+      border-left: 3px solid transparent;
+    }
+
+    .player-row.cashed {
+      background: rgba(34, 197, 94, 0.14);
+      border-left-color: #22c55e;
+      color: #86efac;
+    }
+
+    .player-row.busted {
+      background: rgba(239, 68, 68, 0.14);
+      border-left-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    /* 7. Sound Modal */
+    .sound-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+
+    .sound-dialog {
+      background: #1e232d;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 22px 20px;
+      width: 100%;
+      max-width: 310px;
+      text-align: center;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+    }
+
+    .sound-dialog h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 18px;
+      color: #ffffff;
+    }
+
+    .sound-btns {
+      display: flex;
+      gap: 12px;
+    }
+
+    .s-choice-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #4b5563;
+      background: #2b313e;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .s-choice-btn.yes {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      border-color: #86efac;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sound Choice Modal -->
+  <div class="sound-modal-overlay" id="soundModal">
+    <div class="sound-dialog">
+      <div style="color:#ef4444; font-weight:900; font-size:13px; margin-bottom:6px;">SMARTSOFT GAMING</div>
+      <h3>Would you like sound?</h3>
+      <div class="sound-btns">
+        <button class="s-choice-btn yes" onclick="initSoundChoice(true)">🔊 Yes</button>
+        <button class="s-choice-btn" onclick="initSoundChoice(false)">🔇 No</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. SmartSoft Gaming Top Bar -->
+  <div class="ss-top-bar">
+    <div class="ss-brand">
+      <div class="ss-logo-s">S</div>
+      <span>SMARTSOFT GAMING</span>
+    </div>
+    <div class="ss-clock" id="liveClock">15:49:23</div>
+  </div>
+
+  <!-- 2. Back | JetX | Old | Balance | Mute -->
+  <div class="game-header">
+    <div class="header-left">
+      <button class="back-btn" onclick="goBack()">← Back</button>
+      <div class="jetx-title">Jet<span>X</span></div>
+      <div class="ver-select" onclick="toggleVersion()">
+        <span id="verLabel">Old ⌄</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="yellow-balance" id="balanceDisplay">0.00 ETB</div>
+      <button class="menu-icon-btn" id="muteToggleBtn" onclick="toggleMuteQuick()">🔊</button>
+    </div>
+  </div>
+
+  <!-- 3. History Strip -->
+  <div class="history-bar">
+    <div class="history-pills" id="historyStrip"></div>
+    <button class="history-toggle-btn" onclick="toggleHistoryPanel()">🕒 ⌄</button>
+    <div class="history-dropdown" id="historyDropdown"></div>
+  </div>
+
+  <!-- 4. የጄት ኤክስ መብረሪያ ካንቫስ -->
+  <div class="stage-wrapper">
+    <canvas id="jetCanvas"></canvas>
+
+    <div class="multiplier-overlay" id="multOverlay">
+      <div class="big-mult" id="multText">1.00 x</div>
+      <div class="sub-stage-label" id="crashLabel" style="display:none;">BOOM! FLEW AWAY</div>
+    </div>
+
+    <div class="waiting-bar-wrap" id="waitingWrap">
+      <div class="waiting-title">RECEIVING BETS</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="waitingFill"></div>
+      </div>
+    </div>
+
+    <div class="online-pill">👥 <span id="onlineCount">788</span></div>
+  </div>
+
+  <!-- 5. ሁለት የመወራረጃ ሳጥኖች -->
+  <div class="bet-panels-container">
+    <!-- Panel 1 -->
+    <div class="bet-card">
+      <div class="auto-switches-row">
+        <div style="display:flex; align-items:center; gap:5px;">
+          <span style="background:#facc15; color:#000; padding:1px 4px; border-radius:3px; font-weight:900;">X2</span>
+          <span>AUTO BET</span>
+          <label class="switch">
+            <input type="checkbox" id="autoBet1" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-group">
+          <span>AUTO COLLECT</span>
+          <label class="switch">
+            <input type="checkbox" id="autoCollect1" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="bet-inputs-row">
+        <div class="left-controls">
+          <div class="stepper">
+            <button class="step-b" onclick="changeBet(1, -2)">-</button>
+            <input type="number" class="amt-input" id="betAmt1" value="2.00" step="1" min="2" />
+            <button class="step-b" onclick="changeBet(1, 2)">+</button>
+          </div>
+          <div class="presets-row">
+            <button class="p-btn" onclick="setBet(1, 20)">20.00</button>
+            <button class="p-btn" onclick="setBet(1, 50)">50.00</button>
+            <button class="p-btn" onclick="setBet(1, 100)">100.00</button>
+            <button class="p-btn" onclick="setMaxBet(1)">ALL</button>
+          </div>
+        </div>
+
+        <div class="auto-collect-box">
+          <div class="ac-input-wrap">
+            <input type="number" class="ac-input" id="acVal1" value="2.00" step="0.1" min="1.1" />
+            <span style="font-size:11px; color:#9ca3af;">x</span>
+          </div>
+          <div style="font-size:9px; color:#6b7280; text-align:center;">TARGET</div>
+        </div>
+
+        <button class="action-btn btn-bet" id="actionBtn1" onclick="handlePanelAction(1)">
+          <span id="btnAmt1">2.00 ETB</span>
+          <span>BET</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel 2 -->
+    <div class="bet-card">
+      <div class="auto-switches-row">
+        <div style="display:flex; align-items:center; gap:5px;">
+          <span style="background:#facc15; color:#000; padding:1px 4px; border-radius:3px; font-weight:900;">X2</span>
+          <span>AUTO BET</span>
+          <label class="switch">
+            <input type="checkbox" id="autoBet2" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-group">
+          <span>AUTO COLLECT</span>
+          <label class="switch">
+            <input type="checkbox" id="autoCollect2" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="bet-inputs-row">
+        <div class="left-controls">
+          <div class="stepper">
+            <button class="step-b" onclick="changeBet(2, -2)">-</button>
+            <input type="number" class="amt-input" id="betAmt2" value="2.00" step="1" min="2" />
+            <button class="step-b" onclick="changeBet(2, 2)">+</button>
+          </div>
+          <div class="presets-row">
+            <button class="p-btn" onclick="setBet(2, 20)">20.00</button>
+            <button class="p-btn" onclick="setBet(2, 50)">50.00</button>
+            <button class="p-btn" onclick="setBet(2, 100)">100.00</button>
+            <button class="p-btn" onclick="setMaxBet(2)">ALL</button>
+          </div>
+        </div>
+
+        <div class="auto-collect-box">
+          <div class="ac-input-wrap">
+            <input type="number" class="ac-input" id="acVal2" value="2.00" step="0.1" min="1.1" />
+            <span style="font-size:11px; color:#9ca3af;">x</span>
+          </div>
+          <div style="font-size:9px; color:#6b7280; text-align:center;">TARGET</div>
+        </div>
+
+        <button class="action-btn btn-bet" id="actionBtn2" onclick="handlePanelAction(2)">
+          <span id="btnAmt2">2.00 ETB</span>
+          <span>BET</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. የታችኛው የቀጥታ ተጫዋቾች ዝርዝር -->
+  <div class="bottom-tabs">
+    <div class="tab-item active" id="tabPlayers" onclick="switchBottomTab('players')">Players</div>
+    <div class="tab-item" id="tabMyBets" onclick="switchBottomTab('mybets')">My Bets</div>
+  </div>
+
+  <div class="players-table-head">
+    <span>User</span>
+    <span>Bet</span>
+    <span>Collect</span>
+    <span style="text-align:right;">Win</span>
+  </div>
+
+  <div class="players-list" id="playersList"></div>
+
+  <script>
+    // =========================================================================
+    // 1. ከ LELA bet (https://yonikende-pixel.github.io/Lela.bet/) ባላንስ ማዋሃጃ
+    // =========================================================================
+    const MAIN_SITE_URL = 'https://yonikende-pixel.github.io/Lela.bet/';
+    const BALANCE_KEYS = ['lela_balance', 'user_balance', 'balance', 'wallet_balance', 'lelaBetBalance'];
+    let balance = 0;
+
+    function readBalanceFromLelaBet() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramBal = urlParams.get('balance');
+      if (paramBal !== null && !isNaN(parseFloat(paramBal))) {
+        balance = parseFloat(paramBal);
+        return;
+      }
+
+      for (const key of BALANCE_KEYS) {
+        const val = localStorage.getItem(key);
+        if (val !== null && !isNaN(parseFloat(val))) {
+          balance = parseFloat(val);
+          return;
+        }
+      }
+
+      const userObjKeys = ['lela_current_user', 'currentUser', 'lelaUser', 'user'];
+      for (const uKey of userObjKeys) {
+        try {
+          const raw = localStorage.getItem(uKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.balance !== 'undefined') {
+              balance = parseFloat(parsed.balance) || 0;
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+      balance = 0;
+    }
+
+    function syncBalanceToLelaBet(newAmount) {
+      balance = Math.max(0, Number(newAmount.toFixed(2)));
+      updateBalanceDisplay();
+
+      for (const key of BALANCE_KEYS) {
+        if (localStorage.getItem(key) !== null) {
+          localStorage.setItem(key, balance.toString());
+        }
+      }
+      localStorage.setItem('lela_balance', balance.toString());
+
+      const userObjKeys = ['lela_current_user', 'currentUser', 'lelaUser', 'user'];
+      for (const uKey of userObjKeys) {
+        try {
+          const raw = localStorage.getItem(uKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.balance !== 'undefined') {
+              parsed.balance = balance;
+              localStorage.setItem(uKey, JSON.stringify(parsed));
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          { type: 'UPDATE_PARENT_BALANCE', balance: balance, source: 'jetx' },
+          '*'
+        );
+      }
+    }
+
+    window.addEventListener('message', function (event) {
+      const data = event.data;
+      if (!data) return;
+      if (data.type === 'SYNC_BALANCE' || data.type === 'SET_BALANCE') {
+        if (typeof data.balance !== 'undefined' && !isNaN(parseFloat(data.balance))) {
+          balance = parseFloat(data.balance);
+          updateBalanceDisplay();
+        }
+      }
+    });
+
+    window.addEventListener('storage', function () {
+      readBalanceFromLelaBet();
+      updateBalanceDisplay();
+    });
+
+    function requestParentBalance() {
+      readBalanceFromLelaBet();
+      updateBalanceDisplay();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'GET_BALANCE', source: 'jetx' }, '*');
+      }
+    }
+
+    function updateBalanceDisplay() {
+      document.getElementById('balanceDisplay').innerText = `${balance.toFixed(2)} ETB`;
+    }
+
+    // =========================================================================
+    // 2. የድምፅ ሲስተም
+    // =========================================================================
+    let soundEnabled = false;
+    let audioCtx = null;
+
+    function initSoundChoice(allow) {
+      soundEnabled = allow;
+      document.getElementById('soundModal').style.display = 'none';
+      document.getElementById('muteToggleBtn').innerText = soundEnabled ? '🔊' : '🔇';
+      if (allow) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          playJetSound('start');
+        } catch (e) {}
+      }
+    }
+
+    function toggleMuteQuick() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('muteToggleBtn').innerText = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled && !audioCtx) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {}
+      }
+    }
+
+    function playJetSound(type) {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (type === 'start') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(115, now);
+          osc.frequency.exponentialRampToValueAtTime(360, now + 0.65);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.65);
+        } else if (type === 'collect') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(640, now);
+          osc.frequency.setValueAtTime(920, now + 0.08);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'boom') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.exponentialRampToValueAtTime(32, now + 0.5);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. የላይኛው ሰዓት፣ ቨርዥን (Old/New) እና የሂስትሪ ዝርዝር
+    // =========================================================================
+    setInterval(() => {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('liveClock').innerText = `${hh}:${mm}:${ss}`;
+    }, 1000);
+
+    let currentVer = 'Old';
+    function toggleVersion() {
+      currentVer = currentVer === 'Old' ? 'New' : 'Old';
+      document.getElementById('verLabel').innerText = `${currentVer} ⌄`;
+    }
+
+    let crashHistory = [1.07, 4.24, 2.67, 26.01, 3.76, 6.71, 1.71, 1.54, 1.39, 24.20, 2.15, 1.04, 1.43, 2.66];
+    function renderHistory() {
+      const strip = document.getElementById('historyStrip');
+      const dropdown = document.getElementById('historyDropdown');
+      const html = crashHistory
+        .slice(0, 18)
+        .map(val => {
+          const cls = val < 1.5 ? 'low' : val >= 5 ? 'high' : 'mid';
+          return `<span class="h-pill ${cls}">${val.toFixed(2)}x</span>`;
+        })
+        .join('');
+      strip.innerHTML = html;
+      dropdown.innerHTML = html;
+    }
+
+    function toggleHistoryPanel() {
+      const dd = document.getElementById('historyDropdown');
+      dd.style.display = dd.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    // =========================================================================
+    // 4. ከፍተኛ ጥራት ያለው የ JetX ካንቫስ ግራፊክስ (ትክክለኛ ጄት፣ ባለቀለም ፓራሹቶች፣ የሚንቀሳቀሱ ኮከቦች)
+    // =========================================================================
+    const canvas = document.getElementById('jetCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    let gameState = 'WAITING'; // WAITING, FLYING, CRASHED
+    let multiplier = 1.00;
+    let crashPoint = 2.00;
+    let waitTimer = 5.0;
+    let flightTime = 0;
+    let boomProgress = 0;
+
+    // በፍጥነት የሚንቀሳቀሱ ኮከቦች (Parallax & Shooting Stars)
+    const movingStars = Array.from({ length: 75 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      size: Math.random() * 2.2 + 0.6,
+      speed: 0.15 + Math.random() * 0.45,
+      twinkle: Math.random() * Math.PI * 2
+    }));
+
+    // የሰማይ ደመናዎች (ዝቅ ብላ ስትበር)
+    const clouds = Array.from({ length: 6 }, (_, i) => ({
+      x: i * 0.22,
+      y: 0.25 + (i % 3) * 0.18,
+      scale: 0.7 + (i % 2) * 0.35,
+      speed: 0.12 + (i % 3) * 0.04
+    }));
+
+    // የጠፈር ፕላኔቶችና ሳተላይቶች (ከፍ ስትል)
+    const spaceObjects = [
+      { type: 'saturn', x: 1.15, y: 0.24, speed: 0.08 },
+      { type: 'planetBlue', x: 1.65, y: 0.42, speed: 0.06 },
+      { type: 'satellite', x: 1.4, y: 0.18, speed: 0.11 }
+    ];
+
+    // ባለቀለም ፓራሹቶች (ከአውሮፕላኗ የሚዘሉ ሰዎች)
+    let parachutes = [];
+    let boardingPeople = [];
+
+    function spawnBoardingPeople() {
+      boardingPeople = [
+        { offset: 0, walkPhase: 0, color: '#38bdf8' },
+        { offset: 15, walkPhase: 1.5, color: '#facc15' },
+        { offset: 30, walkPhase: 3.0, color: '#4ade80' }
+      ];
+    }
+
+    function spawnParachute(jx, jy) {
+      const palettes = [
+        ['#ef4444', '#ffffff', '#ef4444'], // ቀይ እና ነጭ
+        ['#38bdf8', '#facc15', '#38bdf8'], // ሰማያዊ እና ቢጫ
+        ['#22c55e', '#ffffff', '#16a34a'], // አረንጓዴ እና ነጭ
+        ['#f97316', '#fde047', '#ea580c'], // ብርቱካናማ እና ቢጫ
+        ['#a855f7', '#38bdf8', '#9333ea']  // ወይንጠጅ እና ሰማያዊ
+      ];
+      const colors = palettes[Math.floor(Math.random() * palettes.length)];
+      parachutes.push({
+        x: jx - 14,
+        y: jy + 12,
+        vy: 0.55 + Math.random() * 0.35,
+        vx: -0.65 - Math.random() * 0.45,
+        sway: Math.random() * Math.PI * 2,
+        colors: colors
+      });
+    }
+
+    // ልክ ቪዲዮው ላይ ያለችውን የ SmartSoft JetX ቢጫ-ጥቁር ጄት በከፍተኛ ጥራት የሚስል ፋንክሽን
+    function drawRealisticJetX(x, y, angle, thrust) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      // 1. ከሞተሩ የሚወጣ ደማቅ ሰማያዊና ብርቱካናማ የጄት እሳት (Jet Afterburner)
+      if (thrust > 0) {
+        const flicker = 0.85 + Math.random() * 0.4;
+        const len = 56 * thrust * flicker;
+
+        // የውጨኛው ብርቱካናማ ነበልባል
+        const flameGrad = ctx.createLinearGradient(-38, 0, -38 - len, 0);
+        flameGrad.addColorStop(0, '#ffffff');
+        flameGrad.addColorStop(0.25, '#38bdf8');
+        flameGrad.addColorStop(0.6, '#f97316');
+        flameGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+
+        ctx.fillStyle = flameGrad;
+        ctx.beginPath();
+        ctx.moveTo(-38, -4);
+        ctx.quadraticCurveTo(-38 - len * 0.5, -9, -38 - len, 2);
+        ctx.quadraticCurveTo(-38 - len * 0.5, 11, -38, 7);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 2. የኋላ ቀጥ ያለ ጅራት ክንፍ (Vertical Tail Fin)
+      const tailGrad = ctx.createLinearGradient(-34, -26, -16, -4);
+      tailGrad.addColorStop(0, '#fde047');
+      tailGrad.addColorStop(1, '#ca8a04');
+      ctx.fillStyle = tailGrad;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-25, -4);
+      ctx.lineTo(-41, -25);
+      ctx.lineTo(-27, -25);
+      ctx.lineTo(-10, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // የጅራቱ ጥቁር ዲዛይንና ቀይ ጫፍ
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(-38, -21);
+      ctx.lineTo(-41, -25);
+      ctx.lineTo(-27, -25);
+      ctx.lineTo(-25, -21);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#18181b';
+      ctx.beginPath();
+      ctx.moveTo(-33, -15);
+      ctx.lineTo(-36, -19);
+      ctx.lineTo(-24, -19);
+      ctx.lineTo(-20, -15);
+      ctx.closePath();
+      ctx.fill();
+
+      // 3. የጄቱ ዋና 3D ቢጫ አካል (Sleek Fighter Fuselage)
+      const bodyGrad = ctx.createLinearGradient(0, -10, 0, 11);
+      bodyGrad.addColorStop(0, '#fef08a');
+      bodyGrad.addColorStop(0.35, '#facc15');
+      bodyGrad.addColorStop(0.8, '#ca8a04');
+      bodyGrad.addColorStop(1, '#854d0e');
+
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-39, -5);
+      ctx.lineTo(12, -8);
+      // ሹል የጄት አፍንጫ (Nose Cone)
+      ctx.bezierCurveTo(28, -7, 42, -2, 52, 2);
+      ctx.bezierCurveTo(41, 6, 26, 9, 10, 9);
+      ctx.lineTo(-39, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // የአፍንጫው ጥቁር ጫፍ (Radome)
+      ctx.fillStyle = '#18181b';
+      ctx.beginPath();
+      ctx.moveTo(41, -1);
+      ctx.quadraticCurveTo(48, 0.5, 52, 2);
+      ctx.quadraticCurveTo(47, 4, 41, 5);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4. የጎን ጥቁር እና ነጭ የስፖርት መስመር (Racing Stripe)
+      ctx.fillStyle = '#18181b';
+      ctx.beginPath();
+      ctx.moveTo(-37, 0);
+      ctx.lineTo(32, 1);
+      ctx.lineTo(27, 4.5);
+      ctx.lineTo(-37, 4.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-35, -1.2, 58, 1.2);
+
+      // 5. የአብራሪው መስታወት (Glossy Tinted Cockpit Canopy)
+      const canopyGrad = ctx.createLinearGradient(6, -15, 24, -4);
+      canopyGrad.addColorStop(0, '#7dd3fc');
+      canopyGrad.addColorStop(0.4, '#0284c7');
+      canopyGrad.addColorStop(1, '#0f172a');
+
+      ctx.fillStyle = canopyGrad;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(3, -7.5);
+      ctx.bezierCurveTo(10, -17, 23, -16, 30, -4.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // የመስታወቱ ነጭ ነጸብራቅ (Glint)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(9, -11.5);
+      ctx.quadraticCurveTo(16, -13.5, 23, -8.5);
+      ctx.stroke();
+
+      // 6. የሞተር መግቢያ (Air Intake) እና የታችኛው ክንፍ (Delta Wing)
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.roundRect(-6, 1, 14, 6, 2);
+      ctx.fill();
+
+      const wingGrad = ctx.createLinearGradient(-10, 3, -24, 17);
+      wingGrad.addColorStop(0, '#eab308');
+      wingGrad.addColorStop(1, '#a16207');
+      ctx.fillStyle = wingGrad;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-4, 4);
+      ctx.lineTo(-26, 16);
+      ctx.lineTo(-11, 16);
+      ctx.lineTo(10, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 7. መሬት ላይ ስትቆም የጎማዎቹ እግር (Landing Gear)
+      if (gameState === 'WAITING') {
+        ctx.strokeStyle = '#9ca3af';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(22, 7);
+        ctx.lineTo(24, 13);
+        ctx.moveTo(-12, 7);
+        ctx.lineTo(-14, 13);
+        ctx.stroke();
+
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        ctx.arc(24, 14, 3, 0, Math.PI * 2);
+        ctx.arc(-14, 14, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // ባለቀለም ፓራሹቶችን ከሰውየው ጋር በጥራት መሳል
+    function drawRealisticParachutes() {
+      parachutes.forEach(p => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        const swing = Math.sin(p.sway) * 0.16;
+        ctx.rotate(swing);
+
+        // የፓራሹቱ ገመዶች (Suspension Lines)
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(-13, -10);
+        ctx.lineTo(-2, 6);
+        ctx.moveTo(-4, -10);
+        ctx.lineTo(-1, 6);
+        ctx.moveTo(4, -10);
+        ctx.lineTo(1, 6);
+        ctx.moveTo(13, -10);
+        ctx.lineTo(2, 6);
+        ctx.stroke();
+
+        // ባለ 3 ክፍል ባለቀለም ፓራሹት ጃንጥላ (Multi-panel Canopy)
+        const r = 14;
+        // የግራ ክፍል
+        ctx.fillStyle = p.colors[0];
+        ctx.beginPath();
+        ctx.arc(0, -10, r, Math.PI, Math.PI * 1.35);
+        ctx.lineTo(0, -10);
+        ctx.closePath();
+        ctx.fill();
+
+        // የመሃል ክፍል
+        ctx.fillStyle = p.colors[1];
+        ctx.beginPath();
+        ctx.arc(0, -10, r, Math.PI * 1.35, Math.PI * 1.65);
+        ctx.lineTo(0, -10);
+        ctx.closePath();
+        ctx.fill();
+
+        // የቀኝ ክፍል
+        ctx.fillStyle = p.colors[2];
+        ctx.beginPath();
+        ctx.arc(0, -10, r, Math.PI * 1.65, Math.PI * 2);
+        ctx.lineTo(0, -10);
+        ctx.closePath();
+        ctx.fill();
+
+        // የፓራሹቱ ጠርዝ
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, -10, r, Math.PI, 0);
+        ctx.stroke();
+
+        // የሚወርደው ሰውዬ (ጭንቅላት፣ ሰውነት፣ እጅና እግር)
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(0, 6, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-2, 8.5, 4, 5.5);
+
+        // እግሮች
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-1, 14);
+        ctx.lineTo(-2.5, 19);
+        ctx.moveTo(1, 14);
+        ctx.lineTo(2.5, 19);
+        ctx.stroke();
+
+        ctx.restore();
+      });
+    }
+
+    function drawExplosion(x, y, progress) {
+      ctx.save();
+      ctx.translate(x, y);
+      const radius = 20 + progress * 55;
+      const alpha = Math.max(0, 1 - progress);
+
+      const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, radius);
+      grad.addColorStop(0, `rgba(255, 255, 220, ${alpha})`);
+      grad.addColorStop(0.35, `rgba(250, 204, 21, ${alpha})`);
+      grad.addColorStop(0.65, `rgba(239, 68, 68, ${alpha * 0.9})`);
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    let lastFrameTime = performance.now();
+    let parachuteTimer = 0;
+
+    function renderScene(dt) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // ከፍ እያለ ሲሄድ ሰማዩ ቀስ በቀስ እየጨለመ ወደ ጥቁር ጠፈር ይቀየራል
+      const altitudeRatio = gameState === 'FLYING' ? Math.min(1, (multiplier - 1) / 4.5) : 0;
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      if (altitudeRatio < 0.35) {
+        skyGrad.addColorStop(0, '#162d4c');
+        skyGrad.addColorStop(1, '#315d8a');
+      } else if (altitudeRatio < 0.75) {
+        skyGrad.addColorStop(0, '#091124');
+        skyGrad.addColorStop(1, '#16294a');
+      } else {
+        skyGrad.addColorStop(0, '#02040a');
+        skyGrad.addColorStop(1, '#080e1f');
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 1. በፍጥነት የሚንቀሳቀሱ ኮከቦች (Moving Stars - ኤክሱ ከፍ ሲል እየደመቁ ወደ ኋላ ይበራሉ)
+      if (altitudeRatio > 0.12) {
+        const starAlpha = Math.min(1, (altitudeRatio - 0.12) * 1.4);
+        movingStars.forEach(s => {
+          if (gameState === 'FLYING') {
+            s.x -= s.speed * dt * (1 + altitudeRatio * 1.5);
+            s.y += s.speed * dt * 0.35;
+            if (s.x < 0) s.x = 1;
+            if (s.y > 1) s.y = 0;
+          }
+          s.twinkle += dt * 4;
+          const twinkleFactor = 0.65 + Math.sin(s.twinkle) * 0.35;
+
+          ctx.fillStyle = `rgba(255, 255, 255, ${starAlpha * twinkleFactor})`;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.size, 0, Math.PI * 2);
+          ctx.fill();
+
+          // ትልልቅ ኮከቦች ላይ የብርሃን ጭራ (Star Streak)
+          if (s.size > 2.0 && gameState === 'FLYING') {
+            ctx.strokeStyle = `rgba(186, 230, 253, ${starAlpha * 0.45})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(s.x * w, s.y * h);
+            ctx.lineTo(s.x * w + 12, s.y * h - 4);
+            ctx.stroke();
+          }
+        });
+      }
+
+      // 2. ደመናዎች (ዝቅ ብላ ስትበር)
+      if (altitudeRatio < 0.7) {
+        const cloudAlpha = Math.max(0, 0.25 * (1 - altitudeRatio * 1.3));
+        ctx.fillStyle = `rgba(255, 255, 255, ${cloudAlpha})`;
+        clouds.forEach(c => {
+          if (gameState === 'FLYING') {
+            c.x -= c.speed * dt;
+            if (c.x < -0.25) c.x = 1.15;
+          }
+          const cx = c.x * w;
+          const cy = c.y * h;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 18 * c.scale, 0, Math.PI * 2);
+          ctx.arc(cx + 15 * c.scale, cy - 4 * c.scale, 22 * c.scale, 0, Math.PI * 2);
+          ctx.arc(cx + 32 * c.scale, cy, 16 * c.scale, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // 3. ፕላኔቶች እና ሳተላይቶች (ከፍ ስትል የሚያልፉ)
+      if (altitudeRatio > 0.45) {
+        const objAlpha = Math.min(1, (altitudeRatio - 0.45) * 2);
+        spaceObjects.forEach(obj => {
+          if (gameState === 'FLYING') {
+            obj.x -= obj.speed * dt;
+            if (obj.x < -0.2) obj.x = 1.25;
+          }
+          const ox = obj.x * w;
+          const oy = obj.y * h;
+
+          ctx.save();
+          ctx.globalAlpha = objAlpha;
+          if (obj.type === 'saturn') {
+            ctx.translate(ox, oy);
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath();
+            ctx.arc(0, 0, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 26, 5.5, -0.28, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (obj.type === 'planetBlue') {
+            const pGrad = ctx.createRadialGradient(ox - 4, oy - 4, 2, ox, oy, 12);
+            pGrad.addColorStop(0, '#7dd3fc');
+            pGrad.addColorStop(1, '#1d4ed8');
+            ctx.fillStyle = pGrad;
+            ctx.beginPath();
+            ctx.arc(ox, oy, 12, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (obj.type === 'satellite') {
+            ctx.translate(ox, oy);
+            ctx.rotate(-0.2);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(-16, -4, 11, 8);
+            ctx.fillRect(5, -4, 11, 8);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(-4, -5, 8, 10);
+          }
+          ctx.restore();
+        });
+      }
+
+      // 4. የአውሮፕላን ማረፊያ መሮጫ መንገድ (Runway)
+      const groundDrop = gameState === 'FLYING' ? Math.min(h + 60, flightTime * 45) : 0;
+      const runwayY = h - 32 + groundDrop;
+
+      if (runwayY < h + 40) {
+        // የኋላ ተራሮችና የአየር ማረፊያ ታወር
+        ctx.fillStyle = '#172236';
+        ctx.beginPath();
+        ctx.moveTo(0, runwayY);
+        ctx.lineTo(45, runwayY - 32);
+        ctx.lineTo(110, runwayY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Control Tower
+        ctx.fillStyle = '#1f2937';
+        ctx.fillRect(24, runwayY - 50, 14, 50);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(20, runwayY - 58, 22, 9);
+
+        // አስፋልት መንገድ
+        ctx.fillStyle = '#1e2026';
+        ctx.fillRect(0, runwayY, w, 32);
+
+        // ቢጫና ነጭ የመሮጫ መስመሮች
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(0, runwayY, w, 2);
+
+        ctx.fillStyle = '#e5e7eb';
+        for (let rx = 8; rx < w; rx += 40) {
+          ctx.fillRect(rx, runwayY + 14, 20, 3.5);
+        }
+      }
+
+      // 5. የጄት አውሮፕላኗ አቀማመጥ እና እንቅስቃሴ
+      if (gameState === 'WAITING') {
+        const jx = 80;
+        const jy = runwayY - 17;
+
+        // ሰዎች ወደ ጄቱ ሲራመዱ እና ሲገቡ
+        boardingPeople.forEach(p => {
+          const px = 32 + p.offset;
+          if (px < jx - 10) {
+            const bob = Math.abs(Math.sin(p.walkPhase)) * 1.5;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(px, runwayY - 9 - bob, 2.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(px - 2, runwayY - 6 - bob, 4, 6);
+          }
+        });
+
+        drawRealisticJetX(jx, jy, 0, 0.25);
+      } else if (gameState === 'FLYING') {
+        const progress = Math.min(1, flightTime / 3.4);
+        const hoverY = Math.sin(flightTime * 3.0) * 6;
+        const jx = 80 + progress * (w * 0.52);
+        const jy = h - 49 - progress * (h * 0.46) + hoverY;
+        const angle = -0.34 + Math.sin(flightTime * 2.5) * 0.04;
+
+        drawRealisticParachutes();
+        drawRealisticJetX(jx, jy, angle, 1.2);
+      } else if (gameState === 'CRASHED') {
+        const progress = Math.min(1, flightTime / 3.4);
+        const jx = 80 + progress * (w * 0.52);
+        const jy = h - 49 - progress * (h * 0.46);
+
+        drawRealisticParachutes();
+        drawExplosion(jx, jy, boomProgress);
+      }
+    }
+
+    // =========================================================================
+    // 5. የጨዋታው ዋና Loop እና የሁለቱ ሳጥኖች መወራረጃ
+    // =========================================================================
+    const panels = {
+      1: { state: 'IDLE', bet: 2.00 },
+      2: { state: 'IDLE', bet: 2.00 }
+    };
+
+    let livePlayers = [];
+    let myBetsHistory = [];
+    let activeBottomTab = 'players';
+
+    function generateFakePlayers() {
+      const names = ['u***3', 'u***5', 'u***8', 's***u', 'u***2', 'u***7', 'u***0', 'u***6', 'n***e', 'u***9', 'u***1'];
+      const stakes = [20, 50, 100, 150, 250, 300, 400, 600, 1000, 1500, 2000, 3000, 3500];
+      livePlayers = names.map(name => ({
+        user: name,
+        bet: stakes[Math.floor(Math.random() * stakes.length)],
+        target: Number((1.15 + Math.random() * 4.5).toFixed(2)),
+        status: 'PLAYING',
+        win: 0,
+        isMe: false
+      }));
+    }
+
+    function renderBottomList() {
+      const list = document.getElementById('playersList');
+      if (activeBottomTab === 'players') {
+        list.innerHTML = livePlayers
+          .map(p => {
+            const rowCls = p.status === 'CASHED' ? 'cashed' : p.status === 'BUSTED' ? 'busted' : '';
+            const colText = p.status === 'CASHED' ? `${p.target.toFixed(2)}x` : '--';
+            const winText =
+              p.status === 'CASHED'
+                ? `${p.win.toFixed(2)} ETB`
+                : p.status === 'BUSTED'
+                ? '0.00 ETB'
+                : '--';
+            return `
+              <div class="player-row ${rowCls}">
+                <span>${p.user}</span>
+                <span>${p.bet.toFixed(2)} ETB</span>
+                <span>${colText}</span>
+                <span style="text-align:right;">${winText}</span>
+              </div>
+            `;
+          })
+          .join('');
+      } else {
+        if (myBetsHistory.length === 0) {
+          list.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:11px; padding:16px;">No bets placed yet</div>`;
+          return;
+        }
+        list.innerHTML = myBetsHistory
+          .map(b => {
+            const cls = b.won ? 'cashed' : 'busted';
+            return `
+              <div class="player-row ${cls}">
+                <span>You</span>
+                <span>${b.bet.toFixed(2)} ETB</span>
+                <span>${b.mult}x</span>
+                <span style="text-align:right;">${b.won ? '+' + b.win.toFixed(2) : '0.00'} ETB</span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function switchBottomTab(tab) {
+      activeBottomTab = tab;
+      document.getElementById('tabPlayers').classList.toggle('active', tab === 'players');
+      document.getElementById('tabMyBets').classList.toggle('active', tab === 'mybets');
+      renderBottomList();
+    }
+
+    function changeBet(panelId, delta) {
+      if (panels[panelId].state !== 'IDLE') return;
+      const input = document.getElementById('betAmt' + panelId);
+      let val = Math.max(2, (parseFloat(input.value) || 2) + delta);
+      input.value = val.toFixed(2);
+      document.getElementById('btnAmt' + panelId).innerText = `${val.toFixed(2)} ETB`;
+    }
+
+    function setBet(panelId, amount) {
+      if (panels[panelId].state !== 'IDLE') return;
+      const input = document.getElementById('betAmt' + panelId);
+      input.value = amount.toFixed(2);
+      document.getElementById('btnAmt' + panelId).innerText = `${amount.toFixed(2)} ETB`;
+    }
+
+    function setMaxBet(panelId) {
+      if (panels[panelId].state !== 'IDLE') return;
+      const maxVal = balance >= 2 ? balance : 2;
+      setBet(panelId, maxVal);
+    }
+
+    function updatePanelButtonUI(panelId) {
+      const btn = document.getElementById('actionBtn' + panelId);
+      const amt = parseFloat(document.getElementById('betAmt' + panelId).value) || 2;
+      const p = panels[panelId];
+
+      if (p.state === 'IDLE') {
+        btn.className = 'action-btn btn-bet';
+        btn.innerHTML = `<span>${amt.toFixed(2)} ETB</span><span>BET</span>`;
+      } else if (p.state === 'QUEUED') {
+        btn.className = 'action-btn btn-cancel';
+        btn.innerHTML = `<span>${p.bet.toFixed(2)} ETB</span><span>CANCEL</span>`;
+      } else if (p.state === 'ACTIVE') {
+        const currentWin = (p.bet * multiplier).toFixed(2);
+        btn.className = 'action-btn btn-collect';
+        btn.innerHTML = `<span>${currentWin} ETB</span><span>COLLECT</span>`;
+      }
+    }
+
+    function handlePanelAction(panelId) {
+      const p = panels[panelId];
+      const inputAmt = parseFloat(document.getElementById('betAmt' + panelId).value) || 2;
+
+      if (p.state === 'IDLE') {
+        if (balance < inputAmt) {
+          alert('INSUFFICIENT FUNDS.');
+          return;
+        }
+        p.bet = inputAmt;
+        syncBalanceToLelaBet(balance - p.bet);
+
+        if (gameState === 'WAITING') {
+          p.state = 'ACTIVE';
+          livePlayers.unshift({
+            user: 'u***you',
+            bet: p.bet,
+            target: 0,
+            status: 'PLAYING',
+            win: 0,
+            isMe: true,
+            panelId: panelId
+          });
+          renderBottomList();
+        } else {
+          p.state = 'QUEUED';
+        }
+        updatePanelButtonUI(panelId);
+      } else if (p.state === 'QUEUED') {
+        syncBalanceToLelaBet(balance + p.bet);
+        p.state = 'IDLE';
+        updatePanelButtonUI(panelId);
+      } else if (p.state === 'ACTIVE' && gameState === 'FLYING') {
+        collectPanelWin(panelId);
+      }
+    }
+
+    function collectPanelWin(panelId) {
+      const p = panels[panelId];
+      if (p.state !== 'ACTIVE') return;
+
+      const winAmount = Number((p.bet * multiplier).toFixed(2));
+      syncBalanceToLelaBet(balance + winAmount);
+      playJetSound('collect');
+
+      const myRow = livePlayers.find(pl => pl.isMe && pl.panelId === panelId && pl.status === 'PLAYING');
+      if (myRow) {
+        myRow.status = 'CASHED';
+        myRow.target = multiplier;
+        myRow.win = winAmount;
+      }
+
+      myBetsHistory.unshift({
+        bet: p.bet,
+        mult: multiplier.toFixed(2),
+        win: winAmount,
+        won: true
+      });
+
+      p.state = 'IDLE';
+      updatePanelButtonUI(panelId);
+      renderBottomList();
+    }
+
+    function startWaitingPhase() {
+      gameState = 'WAITING';
+      waitTimer = 5.0;
+      multiplier = 1.00;
+      parachutes = [];
+      spawnBoardingPeople();
+      generateFakePlayers();
+
+      document.getElementById('multOverlay').style.display = 'none';
+      document.getElementById('crashLabel').style.display = 'none';
+      document.getElementById('waitingWrap').style.display = 'block';
+      document.getElementById('onlineCount').innerText = Math.floor(750 + Math.random() * 120);
+
+      [1, 2].forEach(id => {
+        const autoBetOn = document.getElementById('autoBet' + id).checked;
+        if (panels[id].state === 'QUEUED') {
+          panels[id].state = 'ACTIVE';
+          livePlayers.unshift({
+            user: 'u***you',
+            bet: panels[id].bet,
+            target: 0,
+            status: 'PLAYING',
+            win: 0,
+            isMe: true,
+            panelId: id
+          });
+        } else if (autoBetOn && panels[id].state === 'IDLE') {
+          const amt = parseFloat(document.getElementById('betAmt' + id).value) || 2;
+          if (balance >= amt) {
+            panels[id].bet = amt;
+            panels[id].state = 'ACTIVE';
+            syncBalanceToLelaBet(balance - amt);
+            livePlayers.unshift({
+              user: 'u***you',
+              bet: amt,
+              target: 0,
+              status: 'PLAYING',
+              win: 0,
+              isMe: true,
+              panelId: id
+            });
+          }
+        }
+        updatePanelButtonUI(id);
+      });
+
+      renderBottomList();
+    }
+
+    function startFlightPhase() {
+      gameState = 'FLYING';
+      flightTime = 0;
+      multiplier = 1.00;
+
+      const r = Math.random();
+      if (r < 0.12) crashPoint = 1.02 + Math.random() * 0.25;
+      else if (r < 0.65) crashPoint = 1.3 + Math.random() * 2.5;
+      else if (r < 0.9) crashPoint = 3.8 + Math.random() * 8.0;
+      else crashPoint = 12.0 + Math.random() * 25.0;
+      crashPoint = Number(crashPoint.toFixed(2));
+
+      document.getElementById('waitingWrap').style.display = 'none';
+      document.getElementById('multOverlay').style.display = 'block';
+      const multEl = document.getElementById('multText');
+      multEl.className = 'big-mult';
+      multEl.innerText = '1.00 x';
+
+      playJetSound('start');
+    }
+
+    function triggerCrashPhase() {
+      gameState = 'CRASHED';
+      boomProgress = 0;
+      playJetSound('boom');
+
+      const multEl = document.getElementById('multText');
+      multEl.className = 'big-mult crashed';
+      multEl.innerText = `${crashPoint.toFixed(2)} x`;
+      document.getElementById('crashLabel').style.display = 'block';
+
+      crashHistory.unshift(crashPoint);
+      if (crashHistory.length > 25) crashHistory.pop();
+      renderHistory();
+
+      [1, 2].forEach(id => {
+        if (panels[id].state === 'ACTIVE') {
+          myBetsHistory.unshift({
+            bet: panels[id].bet,
+            mult: crashPoint.toFixed(2),
+            win: 0,
+            won: false
+          });
+          panels[id].state = 'IDLE';
+          updatePanelButtonUI(id);
+        }
+      });
+
+      livePlayers.forEach(p => {
+        if (p.status === 'PLAYING') {
+          p.status = 'BUSTED';
+        }
+      });
+      renderBottomList();
+
+      setTimeout(() => {
+        startWaitingPhase();
+      }, 2800);
+    }
+
+    function mainLoop(now) {
+      const dt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+
+      if (gameState === 'WAITING') {
+        waitTimer -= dt;
+        const pct = Math.max(0, (waitTimer / 5.0) * 100);
+        document.getElementById('waitingFill').style.width = `${pct}%`;
+
+        boardingPeople.forEach(p => {
+          p.offset += dt * 13;
+          p.walkPhase += dt * 10;
+        });
+
+        if (waitTimer <= 0) {
+          startFlightPhase();
+        }
+      } else if (gameState === 'FLYING') {
+        flightTime += dt;
+        multiplier = Number((Math.pow(Math.E, 0.095 * flightTime)).toFixed(2));
+        document.getElementById('multText').innerText = `${multiplier.toFixed(2)} x`;
+
+        parachuteTimer += dt;
+        if (parachuteTimer > 0.65) {
+          parachuteTimer = 0;
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const progress = Math.min(1, flightTime / 3.4);
+          const jx = 80 + progress * (rect.width * 0.52);
+          const jy = rect.height - 49 - progress * (rect.height * 0.46);
+          spawnParachute(jx, jy);
+        }
+
+        parachutes.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.sway += dt * 3.5;
+        });
+        parachutes = parachutes.filter(p => p.y < 245);
+
+        [1, 2].forEach(id => {
+          if (panels[id].state === 'ACTIVE') {
+            updatePanelButtonUI(id);
+            const acOn = document.getElementById('autoCollect' + id).checked;
+            const target = parseFloat(document.getElementById('acVal' + id).value) || 2.0;
+            if (acOn && multiplier >= target) {
+              collectPanelWin(id);
+            }
+          }
+        });
+
+        let listChanged = false;
+        livePlayers.forEach(p => {
+          if (!p.isMe && p.status === 'PLAYING' && multiplier >= p.target) {
+            p.status = 'CASHED';
+            p.win = Number((p.bet * p.target).toFixed(2));
+            listChanged = true;
+          }
+        });
+        if (listChanged && activeBottomTab === 'players') {
+          renderBottomList();
+        }
+
+        if (multiplier >= crashPoint) {
+          triggerCrashPhase();
+        }
+      } else if (gameState === 'CRASHED') {
+        boomProgress += dt * 1.4;
+        parachutes.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+        });
+      }
+
+      renderScene(dt);
+      requestAnimationFrame(mainLoop);
+    }
+
+    function goBack() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'CLOSE_GAME', source: 'jetx' }, '*');
+      } else {
+        window.location.href = MAIN_SITE_URL;
+      }
+    }
+
+    requestParentBalance();
+    renderHistory();
+    startWaitingPhase();
+    requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>
