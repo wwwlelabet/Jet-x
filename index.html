@@ -810,7 +810,7 @@
     // 1. ከ LELA bet (https://yonikende-pixel.github.io/Lela.bet/) ባላንስ ማዋሃጃ
     // =========================================================================
     const MAIN_SITE_URL = 'https://yonikende-pixel.github.io/Lela.bet/';
-    const BALANCE_KEYS = ['lela_balance', 'user_balance', 'balance', 'wallet_balance', 'lelaBetBalance'];
+    const BALANCE_KEYS = ['lela_bet_balance', 'lela_balance', 'user_balance', 'balance', 'wallet_balance', 'lelaBetBalance'];
     let balance = 0;
 
     function readBalanceFromLelaBet() {
@@ -829,14 +829,14 @@
         }
       }
 
-      const userObjKeys = ['lela_current_user', 'currentUser', 'lelaUser', 'user'];
+      const userObjKeys = ['lb_current_user', 'lela_current_user', 'currentUser', 'lelaUser', 'user'];
       for (const uKey of userObjKeys) {
         try {
           const raw = localStorage.getItem(uKey);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed.balance !== 'undefined') {
-              balance = parseFloat(parsed.balance) || 0;
+              balance = (parseFloat(parsed.balance) || 0) + (parseFloat(parsed.bonus) || 0);
               return;
             }
           }
@@ -854,16 +854,23 @@
           localStorage.setItem(key, balance.toString());
         }
       }
+      localStorage.setItem('lela_bet_balance', balance.toFixed(2));
       localStorage.setItem('lela_balance', balance.toString());
 
-      const userObjKeys = ['lela_current_user', 'currentUser', 'lelaUser', 'user'];
+      const userObjKeys = ['lb_current_user', 'lela_current_user', 'currentUser', 'lelaUser', 'user'];
       for (const uKey of userObjKeys) {
         try {
           const raw = localStorage.getItem(uKey);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed.balance !== 'undefined') {
-              parsed.balance = balance;
+              const curBon = parseFloat(parsed.bonus) || 0;
+              if (balance < curBon) {
+                parsed.bonus = balance;
+                parsed.balance = 0;
+              } else {
+                parsed.balance = Number((balance - curBon).toFixed(2));
+              }
               localStorage.setItem(uKey, JSON.stringify(parsed));
             }
           }
@@ -886,6 +893,9 @@
           balance = parseFloat(data.balance);
           updateBalanceDisplay();
         }
+      }
+      if (typeof data.epoch === 'number' && data.epoch > 0) {
+        GLOBAL_EPOCH_MS = data.epoch;
       }
     });
 
@@ -1015,7 +1025,134 @@
     }
 
     // =========================================================================
-    // 4. ከፍተኛ ጥራት ያለው የ JetX ካንቫስ ግራፊክስ (ትክክለኛ ጄት፣ ባለቀለም ፓራሹቶች፣ የሚንቀሳቀሱ ኮከቦች)
+    // 4. GLOBAL SYNCHRONIZED CONTINUOUS TIMELINE ENGINE (ልክ እንደ Aviator በዓለም አቀፍ ሰዓት የሚበር)
+    // =========================================================================
+    const USER_MULTIPLIER_LIST = [
+      1.00,1.00,48.55,1.90,6.41,11.45,28.11,3.65,4.24,1.91,10.67,5.54,6.01,28.11,3.80,38.54,5.62,43.78,30.25,3.67,6.67,4.19,2.61,6.17,25.66,1.81,16.26,44.70,1.96,6.78,5.17,3.97,5.46,6.96,5.32,8.95,1.31,4.72,37.07,2.20,50.31,1.39,4.58,24.42,5.88,14.77,2.84,5.69,16.19,5.13,4.62,44.76,8.04,2.37,3.70,5.80,46.60,6.73,4.63,5.24,14.98,30.79,9.63,25.23,6.70,6.10,1.95,29.87,2.28,2.34,45.33,16.83,27.12,1.16,4.85,39.09,4.61,1.14,48.04,2.95,1.51,1.89,4.69,17.82,4.13,6.60,5.40,36.98,19.31,6.28,7.07,1.56,6.94,5.90,1.32,4.17,3.33,1.69,30.24,35.17,29.54,6.10,6.63,6.63,6.14,1.81,3.41,28.43,3.26,2.93,8.53,4.90,5.80,17.32,2.12,4.48,5.59,3.89,2.15,5.05,47.74,5.29,9.58,32.07,30.65,3.20,1.55,1.36,33.53,8.01,45.05,22.19,1.84,3.09,40.21,40.92,1.42,28.05,1.95,5.22,1.96,2.76,6.50,4.66,6.88,6.88,4.93,4.29,16.38,36.66,2.28,40.89,4.33,1.45,5.32,3.53,5.28,6.57,32.07,2.67,36.38,5.61,12.16,5.02,4.64,6.63,34.01,38.62,22.40,29.41,4.96,2.25,48.36,6.16,2.21,6.24,17.08,5.59,4.12,2.51,1.38,2.50,6.24,4.76,1.41,5.34,10.37,1.42,4.19,10.08,46.01,1.78,4.62,1.02,2.67,2.98,5.23,44.46,6.15,19.16,30.33,18.07,40.93,5.89,4.90,4.43,44.01,11.77,12.92,47.84,12.28,6.16,4.14,47.79,3.02,20.80,4.93,3.26,50.35,1.42,1.31,1.92,48.63,2.26,5.79,35.95,3.40,44.01,29.84,4.04,4.71,45.49,1.29,1.26,5.72,1.20,1.15,6.99,48.74,37.67,1.98,21.79,6.04,7.94,27.54,50.97,38.48,2.44,47.56,4.37,1.03,6.17,37.07,1.10,1.77,5.12,1.66,1.82,4.82,2.62,2.24,31.24,23.09,4.10,4.30,4.88,2.54,1.45,7.82,4.35,5.45,3.37,3.19,4.01,6.34,2.47,5.12,1.99,2.32,1.41,6.25,6.26,5.80,23.54,6.96,4.78,6.79,8.34,5.62,6.48,6.49,6.14,3.08,4.38,6.47,4.86,2.87,6.77,1.90,6.05,2.34,2.11,14.57,2.59,1.01,2.55,27.87,2.80,22.59,1.29,4.73,1.56,6.63,2.77,5.44,3.49,4.76,4.35,3.84,7.45,2.30,3.88,50.32,5.72,2.84,17.86,18.15,27.40,6.51,3.02,6.93,2.63,16.41,47.22,3.82,6.56,10.76,2.95,5.85,29.27,5.06,6.42,3.47,2.26,6.29,5.96,25.39,38.98,28.48,6.28,6.73,3.49,1.19,4.19,28.14,22.64,4.55,8.82,40.68,2.89,42.25,1.69,21.30,14.70,5.57,27.04,2.81,5.70,49.42,38.35,5.50,4.61,5.82,34.90,2.54,6.26,6.86,5.81,5.21,4.30,1.72,5.39,6.95,37.79,2.32,4.28,1.04,2.23,2.87,5.31,4.07,3.78,2.65,6.78,5.84,6.29,5.51,2.56,5.46,21.77,11.00,4.20
+    ];
+
+    function createSeededRandom(seed) {
+      let a = seed >>> 0;
+      return function () {
+        let t = (a += 0x6D2B79F5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // JetX starts from the middle of USER_MULTIPLIER_LIST, then deterministically shuffles per cycle
+    function getJetXCycleArray(cycleNum) {
+      const N = USER_MULTIPLIER_LIST.length;
+      const mid = Math.floor(N / 2);
+      const baseList = USER_MULTIPLIER_LIST.slice(mid).concat(USER_MULTIPLIER_LIST.slice(0, mid));
+      if (cycleNum === 0) return baseList;
+      const rng = createSeededRandom((cycleNum + 1) * 9973);
+      for (let i = baseList.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = baseList[i];
+        baseList[i] = baseList[j];
+        baseList[j] = tmp;
+      }
+      return baseList;
+    }
+
+    const JETX_WAIT_MS = 5000;
+    const JETX_CRASH_MS = 2800;
+    const JETX_GROWTH_RATE = 0.095;
+    const CYCLE_BATCH_SIZE = USER_MULTIPLIER_LIST.length;
+
+    function calcJetXFlyMs(crashMult) {
+      return crashMult <= 1.00 ? 180 : Math.round((Math.log(crashMult) / JETX_GROWTH_RATE) * 1000);
+    }
+
+    const EXACT_JETX_CYCLE_MS = USER_MULTIPLIER_LIST.reduce((sum, m) => {
+      const val = Math.max(1.00, Number(m) || 1.00);
+      return sum + JETX_WAIT_MS + calcJetXFlyMs(val) + JETX_CRASH_MS;
+    }, 0);
+
+    const urlEpochParam = Number(new URLSearchParams(window.location.search).get('epoch'));
+    let GLOBAL_EPOCH_MS = (!isNaN(urlEpochParam) && urlEpochParam > 0) ? urlEpochParam : 1765152000000;
+
+    function getJetXMultiplierForRound(roundIndex) {
+      const safeRound = Math.max(0, roundIndex);
+      const cycle = Math.floor(safeRound / CYCLE_BATCH_SIZE);
+      const offset = safeRound % CYCLE_BATCH_SIZE;
+      const arr = getJetXCycleArray(cycle);
+      return Math.max(1.00, Number(arr[offset]) || 1.00);
+    }
+
+    function getGlobalJetXSnapshot(nowMs = Date.now()) {
+      const elapsedTotal = Math.max(0, nowMs - GLOBAL_EPOCH_MS);
+      const cycleIndex = Math.floor(elapsedTotal / EXACT_JETX_CYCLE_MS);
+      const elapsedInCycle = elapsedTotal % EXACT_JETX_CYCLE_MS;
+      const cycleArr = getJetXCycleArray(cycleIndex);
+
+      let cursorTime = 0;
+      for (let i = 0; i < CYCLE_BATCH_SIZE; i++) {
+        const cMult = Math.max(1.00, Number(cycleArr[i]) || 1.00);
+        const flyMs = calcJetXFlyMs(cMult);
+        const totalMs = JETX_WAIT_MS + flyMs + JETX_CRASH_MS;
+
+        if (cursorTime + totalMs > elapsedInCycle) {
+          const roundIndex = cycleIndex * CYCLE_BATCH_SIZE + i;
+          const roundElapsedMs = elapsedInCycle - cursorTime;
+          let phase = 'WAITING';
+          let phaseElapsedMs = roundElapsedMs;
+          let currentMult = 1.00;
+
+          if (roundElapsedMs < JETX_WAIT_MS) {
+            phase = 'WAITING';
+            phaseElapsedMs = roundElapsedMs;
+            currentMult = 1.00;
+          } else if (roundElapsedMs < JETX_WAIT_MS + flyMs) {
+            phase = 'FLYING';
+            phaseElapsedMs = roundElapsedMs - JETX_WAIT_MS;
+            const flySec = phaseElapsedMs / 1000;
+            currentMult = Number(Math.min(cMult, Math.pow(Math.E, JETX_GROWTH_RATE * flySec)).toFixed(2));
+          } else {
+            phase = 'CRASHED';
+            phaseElapsedMs = roundElapsedMs - JETX_WAIT_MS - flyMs;
+            currentMult = cMult;
+          }
+
+          const recentHistory = [];
+          for (let h = 1; h <= 25; h++) {
+            if (roundIndex - h >= 0) {
+              recentHistory.push(getJetXMultiplierForRound(roundIndex - h));
+            }
+          }
+
+          return {
+            roundIndex,
+            phase,
+            phaseElapsedMs,
+            waitMs: JETX_WAIT_MS,
+            flyMs,
+            crashMs: JETX_CRASH_MS,
+            crashMult: cMult,
+            currentMult,
+            recentHistory
+          };
+        }
+        cursorTime += totalMs;
+      }
+
+      return {
+        roundIndex: 0,
+        phase: 'WAITING',
+        phaseElapsedMs: 0,
+        waitMs: JETX_WAIT_MS,
+        flyMs: 3000,
+        crashMs: JETX_CRASH_MS,
+        crashMult: 1.90,
+        currentMult: 1.00,
+        recentHistory: USER_MULTIPLIER_LIST.slice(0, 15)
+      };
+    }
+
+    // =========================================================================
+    // 5. ከፍተኛ ጥራት ያለው የ JetX ካንቫስ ግራፊክስ (ትክክለኛ ጄት፣ ባለቀለም ፓራሹቶች፣ የሚንቀሳቀሱ ኮከቦች)
     // =========================================================================
     const canvas = document.getElementById('jetCanvas');
     const ctx = canvas.getContext('2d');
@@ -1036,6 +1173,8 @@
     let waitTimer = 5.0;
     let flightTime = 0;
     let boomProgress = 0;
+    let lastSyncedRound = -1;
+    let lastSyncedPhase = '';
 
     // በፍጥነት የሚንቀሳቀሱ ኮከቦች (Parallax & Shooting Stars)
     const movingStars = Array.from({ length: 75 }, () => ({
@@ -1075,11 +1214,11 @@
 
     function spawnParachute(jx, jy) {
       const palettes = [
-        ['#ef4444', '#ffffff', '#ef4444'], // ቀይ እና ነጭ
-        ['#38bdf8', '#facc15', '#38bdf8'], // ሰማያዊ እና ቢጫ
-        ['#22c55e', '#ffffff', '#16a34a'], // አረንጓዴ እና ነጭ
-        ['#f97316', '#fde047', '#ea580c'], // ብርቱካናማ እና ቢጫ
-        ['#a855f7', '#38bdf8', '#9333ea']  // ወይንጠጅ እና ሰማያዊ
+        ['#ef4444', '#ffffff', '#ef4444'],
+        ['#38bdf8', '#facc15', '#38bdf8'],
+        ['#22c55e', '#ffffff', '#16a34a'],
+        ['#f97316', '#fde047', '#ea580c'],
+        ['#a855f7', '#38bdf8', '#9333ea']
       ];
       const colors = palettes[Math.floor(Math.random() * palettes.length)];
       parachutes.push({
@@ -1092,18 +1231,15 @@
       });
     }
 
-    // ልክ ቪዲዮው ላይ ያለችውን የ SmartSoft JetX ቢጫ-ጥቁር ጄት በከፍተኛ ጥራት የሚስል ፋንክሽን
     function drawRealisticJetX(x, y, angle, thrust) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
 
-      // 1. ከሞተሩ የሚወጣ ደማቅ ሰማያዊና ብርቱካናማ የጄት እሳት (Jet Afterburner)
       if (thrust > 0) {
         const flicker = 0.85 + Math.random() * 0.4;
         const len = 56 * thrust * flicker;
 
-        // የውጨኛው ብርቱካናማ ነበልባል
         const flameGrad = ctx.createLinearGradient(-38, 0, -38 - len, 0);
         flameGrad.addColorStop(0, '#ffffff');
         flameGrad.addColorStop(0.25, '#38bdf8');
@@ -1119,7 +1255,6 @@
         ctx.fill();
       }
 
-      // 2. የኋላ ቀጥ ያለ ጅራት ክንፍ (Vertical Tail Fin)
       const tailGrad = ctx.createLinearGradient(-34, -26, -16, -4);
       tailGrad.addColorStop(0, '#fde047');
       tailGrad.addColorStop(1, '#ca8a04');
@@ -1135,7 +1270,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // የጅራቱ ጥቁር ዲዛይንና ቀይ ጫፍ
       ctx.fillStyle = '#ef4444';
       ctx.beginPath();
       ctx.moveTo(-38, -21);
@@ -1154,7 +1288,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // 3. የጄቱ ዋና 3D ቢጫ አካል (Sleek Fighter Fuselage)
       const bodyGrad = ctx.createLinearGradient(0, -10, 0, 11);
       bodyGrad.addColorStop(0, '#fef08a');
       bodyGrad.addColorStop(0.35, '#facc15');
@@ -1167,7 +1300,6 @@
       ctx.beginPath();
       ctx.moveTo(-39, -5);
       ctx.lineTo(12, -8);
-      // ሹል የጄት አፍንጫ (Nose Cone)
       ctx.bezierCurveTo(28, -7, 42, -2, 52, 2);
       ctx.bezierCurveTo(41, 6, 26, 9, 10, 9);
       ctx.lineTo(-39, 7);
@@ -1175,7 +1307,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // የአፍንጫው ጥቁር ጫፍ (Radome)
       ctx.fillStyle = '#18181b';
       ctx.beginPath();
       ctx.moveTo(41, -1);
@@ -1184,7 +1315,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // 4. የጎን ጥቁር እና ነጭ የስፖርት መስመር (Racing Stripe)
       ctx.fillStyle = '#18181b';
       ctx.beginPath();
       ctx.moveTo(-37, 0);
@@ -1197,7 +1327,6 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(-35, -1.2, 58, 1.2);
 
-      // 5. የአብራሪው መስታወት (Glossy Tinted Cockpit Canopy)
       const canopyGrad = ctx.createLinearGradient(6, -15, 24, -4);
       canopyGrad.addColorStop(0, '#7dd3fc');
       canopyGrad.addColorStop(0.4, '#0284c7');
@@ -1213,7 +1342,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // የመስታወቱ ነጭ ነጸብራቅ (Glint)
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
       ctx.lineWidth = 1.3;
       ctx.beginPath();
@@ -1221,7 +1349,6 @@
       ctx.quadraticCurveTo(16, -13.5, 23, -8.5);
       ctx.stroke();
 
-      // 6. የሞተር መግቢያ (Air Intake) እና የታችኛው ክንፍ (Delta Wing)
       ctx.fillStyle = '#1e293b';
       ctx.beginPath();
       ctx.roundRect(-6, 1, 14, 6, 2);
@@ -1242,7 +1369,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // 7. መሬት ላይ ስትቆም የጎማዎቹ እግር (Landing Gear)
       if (gameState === 'WAITING') {
         ctx.strokeStyle = '#9ca3af';
         ctx.lineWidth = 2;
@@ -1263,7 +1389,6 @@
       ctx.restore();
     }
 
-    // ባለቀለም ፓራሹቶችን ከሰውየው ጋር በጥራት መሳል
     function drawRealisticParachutes() {
       parachutes.forEach(p => {
         ctx.save();
@@ -1271,7 +1396,6 @@
         const swing = Math.sin(p.sway) * 0.16;
         ctx.rotate(swing);
 
-        // የፓራሹቱ ገመዶች (Suspension Lines)
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
         ctx.lineWidth = 0.9;
         ctx.beginPath();
@@ -1285,9 +1409,7 @@
         ctx.lineTo(2, 6);
         ctx.stroke();
 
-        // ባለ 3 ክፍል ባለቀለም ፓራሹት ጃንጥላ (Multi-panel Canopy)
         const r = 14;
-        // የግራ ክፍል
         ctx.fillStyle = p.colors[0];
         ctx.beginPath();
         ctx.arc(0, -10, r, Math.PI, Math.PI * 1.35);
@@ -1295,7 +1417,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // የመሃል ክፍል
         ctx.fillStyle = p.colors[1];
         ctx.beginPath();
         ctx.arc(0, -10, r, Math.PI * 1.35, Math.PI * 1.65);
@@ -1303,7 +1424,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // የቀኝ ክፍል
         ctx.fillStyle = p.colors[2];
         ctx.beginPath();
         ctx.arc(0, -10, r, Math.PI * 1.65, Math.PI * 2);
@@ -1311,14 +1431,12 @@
         ctx.closePath();
         ctx.fill();
 
-        // የፓራሹቱ ጠርዝ
         ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.arc(0, -10, r, Math.PI, 0);
         ctx.stroke();
 
-        // የሚወርደው ሰውዬ (ጭንቅላት፣ ሰውነት፣ እጅና እግር)
         ctx.fillStyle = '#fde047';
         ctx.beginPath();
         ctx.arc(0, 6, 2.4, 0, Math.PI * 2);
@@ -1327,7 +1445,6 @@
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(-2, 8.5, 4, 5.5);
 
-        // እግሮች
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
@@ -1370,7 +1487,6 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      // ከፍ እያለ ሲሄድ ሰማዩ ቀስ በቀስ እየጨለመ ወደ ጥቁር ጠፈር ይቀየራል
       const altitudeRatio = gameState === 'FLYING' ? Math.min(1, (multiplier - 1) / 4.5) : 0;
 
       const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
@@ -1387,7 +1503,6 @@
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, w, h);
 
-      // 1. በፍጥነት የሚንቀሳቀሱ ኮከቦች (Moving Stars - ኤክሱ ከፍ ሲል እየደመቁ ወደ ኋላ ይበራሉ)
       if (altitudeRatio > 0.12) {
         const starAlpha = Math.min(1, (altitudeRatio - 0.12) * 1.4);
         movingStars.forEach(s => {
@@ -1405,7 +1520,6 @@
           ctx.arc(s.x * w, s.y * h, s.size, 0, Math.PI * 2);
           ctx.fill();
 
-          // ትልልቅ ኮከቦች ላይ የብርሃን ጭራ (Star Streak)
           if (s.size > 2.0 && gameState === 'FLYING') {
             ctx.strokeStyle = `rgba(186, 230, 253, ${starAlpha * 0.45})`;
             ctx.lineWidth = 1;
@@ -1417,7 +1531,6 @@
         });
       }
 
-      // 2. ደመናዎች (ዝቅ ብላ ስትበር)
       if (altitudeRatio < 0.7) {
         const cloudAlpha = Math.max(0, 0.25 * (1 - altitudeRatio * 1.3));
         ctx.fillStyle = `rgba(255, 255, 255, ${cloudAlpha})`;
@@ -1436,7 +1549,6 @@
         });
       }
 
-      // 3. ፕላኔቶች እና ሳተላይቶች (ከፍ ስትል የሚያልፉ)
       if (altitudeRatio > 0.45) {
         const objAlpha = Math.min(1, (altitudeRatio - 0.45) * 2);
         spaceObjects.forEach(obj => {
@@ -1481,12 +1593,10 @@
         });
       }
 
-      // 4. የአውሮፕላን ማረፊያ መሮጫ መንገድ (Runway)
       const groundDrop = gameState === 'FLYING' ? Math.min(h + 60, flightTime * 45) : 0;
       const runwayY = h - 32 + groundDrop;
 
       if (runwayY < h + 40) {
-        // የኋላ ተራሮችና የአየር ማረፊያ ታወር
         ctx.fillStyle = '#172236';
         ctx.beginPath();
         ctx.moveTo(0, runwayY);
@@ -1495,17 +1605,14 @@
         ctx.closePath();
         ctx.fill();
 
-        // Control Tower
         ctx.fillStyle = '#1f2937';
         ctx.fillRect(24, runwayY - 50, 14, 50);
         ctx.fillStyle = '#38bdf8';
         ctx.fillRect(20, runwayY - 58, 22, 9);
 
-        // አስፋልት መንገድ
         ctx.fillStyle = '#1e2026';
         ctx.fillRect(0, runwayY, w, 32);
 
-        // ቢጫና ነጭ የመሮጫ መስመሮች
         ctx.fillStyle = '#facc15';
         ctx.fillRect(0, runwayY, w, 2);
 
@@ -1515,12 +1622,10 @@
         }
       }
 
-      // 5. የጄት አውሮፕላኗ አቀማመጥ እና እንቅስቃሴ
       if (gameState === 'WAITING') {
         const jx = 80;
         const jy = runwayY - 17;
 
-        // ሰዎች ወደ ጄቱ ሲራመዱ እና ሲገቡ
         boardingPeople.forEach(p => {
           const px = 32 + p.offset;
           if (px < jx - 10) {
@@ -1554,7 +1659,7 @@
     }
 
     // =========================================================================
-    // 5. የጨዋታው ዋና Loop እና የሁለቱ ሳጥኖች መወራረጃ
+    // 6. የጨዋታው ዋና Loop (በዓለም አቀፍ ሰዓት የተሳሰረ) እና የሁለቱ ሳጥኖች መወራረጃ
     // =========================================================================
     const panels = {
       1: { state: 'IDLE', bet: 2.00 },
@@ -1565,13 +1670,14 @@
     let myBetsHistory = [];
     let activeBottomTab = 'players';
 
-    function generateFakePlayers() {
+    function generateSeededPlayers(roundIndex) {
+      const rng = createSeededRandom((roundIndex + 202) * 6151);
       const names = ['u***3', 'u***5', 'u***8', 's***u', 'u***2', 'u***7', 'u***0', 'u***6', 'n***e', 'u***9', 'u***1'];
       const stakes = [20, 50, 100, 150, 250, 300, 400, 600, 1000, 1500, 2000, 3000, 3500];
       livePlayers = names.map(name => ({
         user: name,
-        bet: stakes[Math.floor(Math.random() * stakes.length)],
-        target: Number((1.15 + Math.random() * 4.5).toFixed(2)),
+        bet: stakes[Math.floor(rng() * stakes.length)],
+        target: Number((1.15 + rng() * 4.5).toFixed(2)),
         status: 'PLAYING',
         win: 0,
         isMe: false
@@ -1732,18 +1838,18 @@
       renderBottomList();
     }
 
-    function startWaitingPhase() {
+    function syncEnterWaitingPhase(snap) {
       gameState = 'WAITING';
-      waitTimer = 5.0;
       multiplier = 1.00;
       parachutes = [];
       spawnBoardingPeople();
-      generateFakePlayers();
+      generateSeededPlayers(snap.roundIndex);
 
+      const rngOnline = createSeededRandom((snap.roundIndex + 9) * 3313);
       document.getElementById('multOverlay').style.display = 'none';
       document.getElementById('crashLabel').style.display = 'none';
       document.getElementById('waitingWrap').style.display = 'block';
-      document.getElementById('onlineCount').innerText = Math.floor(750 + Math.random() * 120);
+      document.getElementById('onlineCount').innerText = Math.floor(750 + rngOnline() * 120);
 
       [1, 2].forEach(id => {
         const autoBetOn = document.getElementById('autoBet' + id).checked;
@@ -1781,39 +1887,41 @@
       renderBottomList();
     }
 
-    function startFlightPhase() {
+    function syncEnterFlightPhase(snap) {
       gameState = 'FLYING';
-      flightTime = 0;
-      multiplier = 1.00;
-
-      const r = Math.random();
-      if (r < 0.12) crashPoint = 1.02 + Math.random() * 0.25;
-      else if (r < 0.65) crashPoint = 1.3 + Math.random() * 2.5;
-      else if (r < 0.9) crashPoint = 3.8 + Math.random() * 8.0;
-      else crashPoint = 12.0 + Math.random() * 25.0;
-      crashPoint = Number(crashPoint.toFixed(2));
+      crashPoint = snap.crashMult;
+      multiplier = snap.currentMult;
+      flightTime = snap.phaseElapsedMs / 1000;
 
       document.getElementById('waitingWrap').style.display = 'none';
       document.getElementById('multOverlay').style.display = 'block';
       const multEl = document.getElementById('multText');
       multEl.className = 'big-mult';
-      multEl.innerText = '1.00 x';
+      multEl.innerText = `${multiplier.toFixed(2)} x`;
+      document.getElementById('crashLabel').style.display = 'none';
 
-      playJetSound('start');
+      if (snap.phaseElapsedMs < 600) {
+        playJetSound('start');
+      }
     }
 
-    function triggerCrashPhase() {
+    function syncEnterCrashPhase(snap) {
       gameState = 'CRASHED';
-      boomProgress = 0;
-      playJetSound('boom');
+      crashPoint = snap.crashMult;
+      multiplier = snap.crashMult;
+      boomProgress = Math.min(1, (snap.phaseElapsedMs / 1000) * 1.4);
+      if (snap.phaseElapsedMs < 500) {
+        playJetSound('boom');
+      }
 
       const multEl = document.getElementById('multText');
       multEl.className = 'big-mult crashed';
       multEl.innerText = `${crashPoint.toFixed(2)} x`;
+      document.getElementById('waitingWrap').style.display = 'none';
+      document.getElementById('multOverlay').style.display = 'block';
       document.getElementById('crashLabel').style.display = 'block';
 
-      crashHistory.unshift(crashPoint);
-      if (crashHistory.length > 25) crashHistory.pop();
+      crashHistory = [snap.crashMult, ...snap.recentHistory].slice(0, 25);
       renderHistory();
 
       [1, 2].forEach(id => {
@@ -1835,32 +1943,48 @@
         }
       });
       renderBottomList();
-
-      setTimeout(() => {
-        startWaitingPhase();
-      }, 2800);
     }
 
     function mainLoop(now) {
-      const dt = (now - lastFrameTime) / 1000;
+      const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
 
-      if (gameState === 'WAITING') {
-        waitTimer -= dt;
-        const pct = Math.max(0, (waitTimer / 5.0) * 100);
+      const snap = getGlobalJetXSnapshot(Date.now());
+      const isNewRound = snap.roundIndex !== lastSyncedRound;
+      const isNewPhase = snap.phase !== lastSyncedPhase || isNewRound;
+
+      if (isNewRound) {
+        lastSyncedRound = snap.roundIndex;
+        crashHistory = snap.recentHistory;
+        renderHistory();
+        if (snap.phase !== 'WAITING') {
+          generateSeededPlayers(snap.roundIndex);
+          const rngOnline = createSeededRandom((snap.roundIndex + 9) * 3313);
+          document.getElementById('onlineCount').innerText = Math.floor(750 + rngOnline() * 120);
+        }
+      }
+
+      if (snap.phase === 'WAITING') {
+        if (isNewPhase) {
+          lastSyncedPhase = 'WAITING';
+          syncEnterWaitingPhase(snap);
+        }
+        waitTimer = Math.max(0, (snap.waitMs - snap.phaseElapsedMs) / 1000);
+        const pct = Math.max(0, (waitTimer / (snap.waitMs / 1000)) * 100);
         document.getElementById('waitingFill').style.width = `${pct}%`;
 
         boardingPeople.forEach(p => {
           p.offset += dt * 13;
           p.walkPhase += dt * 10;
         });
-
-        if (waitTimer <= 0) {
-          startFlightPhase();
+      } else if (snap.phase === 'FLYING') {
+        if (isNewPhase) {
+          lastSyncedPhase = 'FLYING';
+          syncEnterFlightPhase(snap);
         }
-      } else if (gameState === 'FLYING') {
-        flightTime += dt;
-        multiplier = Number((Math.pow(Math.E, 0.095 * flightTime)).toFixed(2));
+        flightTime = snap.phaseElapsedMs / 1000;
+        multiplier = snap.currentMult;
+        crashPoint = snap.crashMult;
         document.getElementById('multText').innerText = `${multiplier.toFixed(2)} x`;
 
         parachuteTimer += dt;
@@ -1902,12 +2026,12 @@
         if (listChanged && activeBottomTab === 'players') {
           renderBottomList();
         }
-
-        if (multiplier >= crashPoint) {
-          triggerCrashPhase();
+      } else if (snap.phase === 'CRASHED') {
+        if (isNewPhase) {
+          lastSyncedPhase = 'CRASHED';
+          syncEnterCrashPhase(snap);
         }
-      } else if (gameState === 'CRASHED') {
-        boomProgress += dt * 1.4;
+        boomProgress = Math.min(1, (snap.phaseElapsedMs / 1000) * 1.4);
         parachutes.forEach(p => {
           p.y += p.vy;
           p.x += p.vx;
@@ -1927,8 +2051,9 @@
     }
 
     requestParentBalance();
+    const initialSnap = getGlobalJetXSnapshot(Date.now());
+    crashHistory = initialSnap.recentHistory;
     renderHistory();
-    startWaitingPhase();
     requestAnimationFrame(mainLoop);
   </script>
 </body>
